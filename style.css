@@ -175,3 +175,48 @@ body.light-mode {
     --accent-color: #d6006b;
     --accent-hover: #a30052;
 }
+
+/* --- Variáveis Adicionais (Feature 05) --- */
+.extra-stats {
+    display: flex;
+    justify-content: space-between;
+    width: 100%;
+    margin-top: 25px;
+    padding-top: 20px;
+    border-top: 1px solid var(--card-border);
+}
+
+.stat-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0, 0, 0, 0.2);
+    padding: 15px 10px;
+    border-radius: 12px;
+    width: 30%;
+    transition: transform 0.3s ease;
+}
+
+.stat-box:hover {
+    transform: translateY(-5px);
+    background: rgba(255, 0, 127, 0.1);
+    border: 1px solid var(--accent-color);
+}
+
+.stat-box i {
+    font-size: 1.5rem;
+    color: var(--accent-color);
+}
+
+.stat-box span {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-box strong {
+    font-size: 1rem;
+    color: var(--text-primary);
+}

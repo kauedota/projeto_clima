@@ -12,6 +12,9 @@ document.body.innerHTML = `
     <p id="weather-description"></p>
     <p id="current-date"></p>
     <i id="weather-icon"></i>
+    <strong id="humidity"></strong>
+    <strong id="wind"></strong>
+    <strong id="precipitation"></strong>
 `;
 
 // 2. Agora sim importamos a função (ela vai encontrar o document.getElementById perfeitamente)
@@ -39,10 +42,18 @@ describe('Testes Unitários - App de Clima', () => {
             })
         });
         
+        // ATUALIZADO: Simulando a nova estrutura da API de Clima
         fetch.mockResolvedValueOnce({
             ok: true,
             json: async () => ({
-                current_weather: { temperature: 22.4, weathercode: 3, is_day: 1 }
+                current: { 
+                    temperature_2m: 22.4, 
+                    weather_code: 3, 
+                    is_day: 1,
+                    relative_humidity_2m: 81,
+                    wind_speed_10m: 14.5,
+                    precipitation: 0
+                }
             })
         });
 
@@ -51,6 +62,7 @@ describe('Testes Unitários - App de Clima', () => {
         expect(fetch).toHaveBeenCalledTimes(2);
         expect(document.getElementById('city-name').textContent).toBe('São Paulo, Brasil');
         expect(document.getElementById('temperature').textContent).toBe('22°C');
+        expect(document.getElementById('humidity').textContent).toBe('81%');
         expect(document.getElementById('weather-result').style.display).toBe('flex');
     });
 

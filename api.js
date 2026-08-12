@@ -73,9 +73,9 @@ async function buscarDadosClima(cidade) {
     try {
         const urlGeocoding = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cidade)}&count=1&language=pt`;
         const respostaGeocoding = await fetch(urlGeocoding);
-
+        
         if (!respostaGeocoding.ok) throw new Error('Falha na API de geocodificação');
-
+        
         const dadosGeocoding = await respostaGeocoding.json();
 
         if (!dadosGeocoding.results || dadosGeocoding.results.length === 0) {
@@ -86,22 +86,37 @@ async function buscarDadosClima(cidade) {
 
         const { latitude, longitude, name, country } = dadosGeocoding.results[0];
 
-        const urlClima = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`;
+        // URL atualizada para buscar variáveis adicionais (current)
+        const urlClima = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,precipitation,wind_speed_10m,is_day,weather_code`;
         const respostaClima = await fetch(urlClima);
-
+        
         if (!respostaClima.ok) throw new Error('Falha na API de clima');
-
+        
         const dadosClima = await respostaClima.json();
-        const { temperature, weathercode, is_day } = dadosClima.current_weather;
+        
+        // Extraindo os novos dados do objeto 'current'
+        const { 
+            temperature_2m: temperature, 
+            weather_code: weathercode, 
+            is_day, 
+            relative_humidity_2m: humidity, 
+            wind_speed_10m: windspeed, 
+            precipitation 
+        } = dadosClima.current;
 
-        // Atualizar textos e valores
+        // Atualizar textos principais
         elementoNomeCidade.textContent = `${name}, ${country}`;
         elementoTemperatura.textContent = `${Math.round(temperature)}°C`;
         elementoData.textContent = formatarDataAtual();
-
-        // Determinar ícone, descrição e tema (Dia/Noite)
+        
+        // Atualizar Variáveis Adicionais
+        document.getElementById('humidity').textContent = `${humidity}%`;
+        document.getElementById('wind').textContent = `${windspeed.toFixed(1)} km/h`;
+        document.getElementById('precipitation').textContent = `${precipitation} mm`;
+        
+        // Determinar ícone, descrição e tema
         const infoClima = climaMap[weathercode] || { desc: 'Desconhecido', iconDay: 'wi-na', iconNight: 'wi-na' };
-
+        
         elementoDescricao.textContent = infoClima.desc;
         elementoIcone.className = `wi ${is_day === 1 ? infoClima.iconDay : infoClima.iconNight}`;
 
