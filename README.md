@@ -34,10 +34,11 @@ Para rodar a interface, basta um navegador web moderno. Para executar os testes,
    npm install
 
 ### 1. Execute o script de testes:
-```bash
-   npm test
+ ```bash
+  npm test
+```
 
-🛡️ Auditoria de Segurança, Privacidade e Licenciamento
+## 🛡️ Auditoria de Segurança, Privacidade e Licenciamento
 Privacidade (Zero Data Collection): O aplicativo realiza requisições HTTPS diretas para as APIs sem coletar, interceptar ou armazenar cookies, dados de localização ou informações de sessão do usuário. A geocodificação é baseada em text-input (busca manual) e não em rastreamento de GPS.
 
 Segurança: Como se trata de uma aplicação client-side que utiliza APIs públicas sem chaves de acesso (API Keys), não há risco de exposição de credenciais sensíveis no código-fonte.
