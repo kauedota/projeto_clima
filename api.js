@@ -1,12 +1,35 @@
-// Selecionando os elementos do DOM
 const inputCidade = document.getElementById('city-input');
 const btnBuscar = document.getElementById('search-btn');
 const containerResultado = document.getElementById('weather-result');
 const elementoNomeCidade = document.getElementById('city-name');
 const elementoTemperatura = document.getElementById('temperature');
 const elementoDescricao = document.getElementById('weather-description');
+const elementoData = document.getElementById('current-date');
+const elementoIcone = document.getElementById('weather-icon');
+const body = document.body;
 
-// Adicionando o evento de clique no botão
+// Dicionário de Códigos de Clima da Open-Meteo
+const climaMap = {
+    0: { desc: 'Céu limpo', iconDay: 'wi-day-sunny', iconNight: 'wi-night-clear' },
+    1: { desc: 'Principalmente limpo', iconDay: 'wi-day-cloudy', iconNight: 'wi-night-alt-cloudy' },
+    2: { desc: 'Parcialmente nublado', iconDay: 'wi-day-cloudy-high', iconNight: 'wi-night-alt-cloudy-high' },
+    3: { desc: 'Nublado', iconDay: 'wi-cloudy', iconNight: 'wi-cloudy' },
+    45: { desc: 'Neblina', iconDay: 'wi-day-fog', iconNight: 'wi-night-fog' },
+    48: { desc: 'Nevoeiro depositando geada', iconDay: 'wi-day-fog', iconNight: 'wi-night-fog' },
+    51: { desc: 'Garoa leve', iconDay: 'wi-day-sprinkle', iconNight: 'wi-night-alt-sprinkle' },
+    53: { desc: 'Garoa moderada', iconDay: 'wi-day-showers', iconNight: 'wi-night-alt-showers' },
+    55: { desc: 'Garoa densa', iconDay: 'wi-rain', iconNight: 'wi-rain' },
+    61: { desc: 'Chuva leve', iconDay: 'wi-day-rain', iconNight: 'wi-night-alt-rain' },
+    63: { desc: 'Chuva moderada', iconDay: 'wi-rain', iconNight: 'wi-rain' },
+    65: { desc: 'Chuva forte', iconDay: 'wi-rain-wind', iconNight: 'wi-rain-wind' },
+    80: { desc: 'Pancadas de chuva leve', iconDay: 'wi-day-showers', iconNight: 'wi-night-alt-showers' },
+    81: { desc: 'Pancadas de chuva moderada', iconDay: 'wi-day-storm-showers', iconNight: 'wi-night-alt-storm-showers' },
+    82: { desc: 'Pancadas de chuva violenta', iconDay: 'wi-thunderstorm', iconNight: 'wi-thunderstorm' },
+    95: { desc: 'Tempestade leve/moderada', iconDay: 'wi-storm-showers', iconNight: 'wi-storm-showers' },
+    96: { desc: 'Tempestade com granizo leve', iconDay: 'wi-day-hail', iconNight: 'wi-night-alt-hail' },
+    99: { desc: 'Tempestade com granizo forte', iconDay: 'wi-hail', iconNight: 'wi-hail' }
+};
+
 btnBuscar.addEventListener('click', () => {
     const cidade = inputCidade.value.trim();
     if (cidade !== '') {
@@ -16,22 +39,27 @@ btnBuscar.addEventListener('click', () => {
     }
 });
 
-// Permitir busca ao pressionar a tecla "Enter"
 inputCidade.addEventListener('keypress', (event) => {
     if (event.key === 'Enter') {
         btnBuscar.click();
     }
 });
 
-// Função principal para buscar os dados
+function formatarDataAtual() {
+    const opcoes = { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' };
+    const data = new Date();
+    return data.toLocaleDateString('pt-BR', opcoes);
+}
+
 async function buscarDadosClima(cidade) {
     try {
-        // 1. Consultar a API de Geocodificação para obter Latitude e Longitude
         const urlGeocoding = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cidade)}&count=1&language=pt`;
         const respostaGeocoding = await fetch(urlGeocoding);
+        
+        if (!respostaGeocoding.ok) throw new Error('Falha na API de geocodificação');
+        
         const dadosGeocoding = await respostaGeocoding.json();
 
-        // Validar se a cidade foi encontrada
         if (!dadosGeocoding.results || dadosGeocoding.results.length === 0) {
             alert('Cidade não encontrada. Tente novamente.');
             containerResultado.style.display = 'none';
@@ -40,25 +68,37 @@ async function buscarDadosClima(cidade) {
 
         const { latitude, longitude, name, country } = dadosGeocoding.results[0];
 
-        // 2. Consultar a API de Clima usando as coordenadas obtidas
         const urlClima = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`;
         const respostaClima = await fetch(urlClima);
-        const dadosClima = await respostaClima.json();
-
-        const temperaturaAtual = dadosClima.current_weather.temperature;
-
-        // 3. Exibir os dados no Frontend
-        elementoNomeCidade.textContent = `${name}, ${country}`;
-        elementoTemperatura.textContent = `${Math.round(temperaturaAtual)}°C`;
         
-        // Texto temporário (será melhorado na etapa 2.1 com os ícones e descrições reais)
-        elementoDescricao.textContent = "Condição atual"; 
+        if (!respostaClima.ok) throw new Error('Falha na API de clima');
+        
+        const dadosClima = await respostaClima.json();
+        const { temperature, weathercode, is_day } = dadosClima.current_weather;
 
-        // Tornar o cartão de resultado visível
+        // Atualizar textos e valores
+        elementoNomeCidade.textContent = `${name}, ${country}`;
+        elementoTemperatura.textContent = `${Math.round(temperature)}°C`;
+        elementoData.textContent = formatarDataAtual();
+        
+        // Determinar ícone, descrição e tema (Dia/Noite)
+        const infoClima = climaMap[weathercode] || { desc: 'Desconhecido', iconDay: 'wi-na', iconNight: 'wi-na' };
+        
+        elementoDescricao.textContent = infoClima.desc;
+        elementoIcone.className = `wi ${is_day === 1 ? infoClima.iconDay : infoClima.iconNight}`;
+
+        if (is_day === 1) {
+            body.classList.add('light-mode');
+            body.classList.remove('dark-mode');
+        } else {
+            body.classList.add('dark-mode');
+            body.classList.remove('light-mode');
+        }
+
         containerResultado.style.display = 'flex';
 
     } catch (erro) {
-        console.error('Erro na requisição:', erro);
+        console.error('Erro de rede ou na API:', erro);
         alert('Ocorreu um erro ao buscar as informações. Verifique sua conexão e tente novamente.');
     }
 }

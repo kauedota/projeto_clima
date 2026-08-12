@@ -3,37 +3,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Previsão do Tempo | Cyber</title>
-    <!-- Importando a fonte Poppins -->
+    <title>Previsão do Tempo | Premium</title>
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
-    <!-- Link para o CSS -->
+    <!-- Importando a Biblioteca Weather Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/weather-icons/2.0.12/css/weather-icons.min.css">
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="dark-mode"> <!-- Começamos no modo escuro por padrão -->
     <main class="weather-container">
         <header class="header">
             <h1>Previsão do Tempo</h1>
         </header>
         
-        <!-- Área de Busca -->
         <section class="search-section">
             <input type="text" id="city-input" placeholder="Digite o nome da cidade" autocomplete="off">
             <button id="search-btn">Buscar</button>
         </section>
 
-        <!-- Área de Resultado (Inicia oculta) -->
         <section class="weather-result" id="weather-result" style="display: none;">
             <h2 id="city-name">--</h2>
+            <p id="current-date" class="date-text">--</p>
+            
             <div class="temperature-container">
+                <i id="weather-icon" class="wi wi-na"></i>
                 <span id="temperature">--°C</span>
             </div>
+            
             <p id="weather-description">--</p>
         </section>
-        
-        <!-- Os alertas de privacidade da etapa 06 entrarão no rodapé futuramente -->
     </main>
 
-    <!-- Link para o JavaScript -->
     <script src="api.js"></script>
 </body>
 </html>

@@ -143,3 +143,35 @@ body {
     from { opacity: 0; transform: translateY(15px); }
     to { opacity: 1; transform: translateY(0); }
 }
+
+/* --- Ajustes para o Ícone e Data --- */
+.date-text {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 10px;
+    text-transform: capitalize;
+}
+
+.temperature-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+    margin: 15px 0;
+}
+
+#weather-icon {
+    font-size: 4rem;
+    color: var(--accent-color);
+}
+
+/* --- MODO CLARO (Dia) --- */
+body.light-mode {
+    --bg-color: #f0f0f5;
+    --card-bg: rgba(255, 255, 255, 0.8);
+    --card-border: rgba(184, 146, 255, 0.5);
+    --text-primary: #120324;
+    --text-secondary: #5a3d8a;
+    --accent-color: #d6006b;
+    --accent-hover: #a30052;
+}
