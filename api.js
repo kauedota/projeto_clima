@@ -102,3 +102,8 @@ async function buscarDadosClima(cidade) {
         alert('Ocorreu um erro ao buscar as informações. Verifique sua conexão e tente novamente.');
     }
 }
+
+// Exportando a função para o Jest conseguir testar no ambiente Node.js
+if (typeof module !== 'undefined') {
+    module.exports = { buscarDadosClima };
+}
