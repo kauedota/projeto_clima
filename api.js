@@ -51,13 +51,31 @@ function formatarDataAtual() {
     return data.toLocaleDateString('pt-BR', opcoes);
 }
 
+/**
+ * @fileoverview Script principal para buscar e exibir dados meteorológicos consumindo a API Open-Meteo.
+ */
+
+/**
+ * Busca os dados climáticos de uma cidade específica, converte o nome em coordenadas 
+ * e atualiza a interface do usuário com a temperatura, descrição e ícone adequado.
+ *
+ * @async
+ * @param {string} cidade - O nome da cidade a ser pesquisada (ex: "São Paulo").
+ * @returns {Promise<void>} Não retorna valor, mas atualiza o DOM com os dados do clima.
+ * @throws {Error} Lança um erro se a requisição HTTP para as APIs de geocodificação ou clima falhar.
+ *
+ * @example
+ * // Exemplo de uso interno ao acionar a busca:
+ * buscarDadosClima("Tóquio");
+ */
+
 async function buscarDadosClima(cidade) {
     try {
         const urlGeocoding = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cidade)}&count=1&language=pt`;
         const respostaGeocoding = await fetch(urlGeocoding);
-        
+
         if (!respostaGeocoding.ok) throw new Error('Falha na API de geocodificação');
-        
+
         const dadosGeocoding = await respostaGeocoding.json();
 
         if (!dadosGeocoding.results || dadosGeocoding.results.length === 0) {
@@ -70,9 +88,9 @@ async function buscarDadosClima(cidade) {
 
         const urlClima = `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current_weather=true`;
         const respostaClima = await fetch(urlClima);
-        
+
         if (!respostaClima.ok) throw new Error('Falha na API de clima');
-        
+
         const dadosClima = await respostaClima.json();
         const { temperature, weathercode, is_day } = dadosClima.current_weather;
 
@@ -80,10 +98,10 @@ async function buscarDadosClima(cidade) {
         elementoNomeCidade.textContent = `${name}, ${country}`;
         elementoTemperatura.textContent = `${Math.round(temperature)}°C`;
         elementoData.textContent = formatarDataAtual();
-        
+
         // Determinar ícone, descrição e tema (Dia/Noite)
         const infoClima = climaMap[weathercode] || { desc: 'Desconhecido', iconDay: 'wi-na', iconNight: 'wi-na' };
-        
+
         elementoDescricao.textContent = infoClima.desc;
         elementoIcone.className = `wi ${is_day === 1 ? infoClima.iconDay : infoClima.iconNight}`;
 
