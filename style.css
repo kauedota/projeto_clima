@@ -247,3 +247,24 @@ body.light-mode {
     color: var(--accent-hover);
     text-decoration: underline;
 }
+
+/* --- Ajustes de Responsividade para Mobile --- */
+@media (max-width: 480px) {
+    .extra-stats {
+        gap: 5px; /* Adiciona um respiro entre as caixas */
+    }
+    
+    .stat-box {
+        width: 32%; /* Dá um pouquinho mais de largura */
+        padding: 12px 2px; /* Reduz o espaçamento interno lateral para a palavra caber */
+    }
+    
+    .stat-box span {
+        font-size: 0.55rem; /* Reduz o tamanho da fonte apenas no celular */
+        letter-spacing: 0; /* Tira o espaçamento entre as letras na tela pequena */
+    }
+    
+    .stat-box strong {
+        font-size: 0.9rem; /* Ajusta o valor numérico para ficar proporcional */
+    }
+}
